@@ -91,6 +91,23 @@ jobs:
           provenance: false
           sbom: false
 
+      - name: Export image for artifact
+        shell: bash
+        env:
+          IMAGE: ${{ needs.prepare.outputs.image }}
+          VERSION: ${{ needs.prepare.outputs.version }}
+        run: |
+          docker pull "$IMAGE:$VERSION-${{ matrix.arch }}"
+          docker save "$IMAGE:$VERSION-${{ matrix.arch }}" | gzip -1 > "/tmp/new-api-${{ matrix.arch }}.tar.gz"
+          ls -lh "/tmp/new-api-${{ matrix.arch }}.tar.gz"
+
+      - name: Upload image artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: new-api-image-${{ matrix.arch }}
+          path: /tmp/new-api-${{ matrix.arch }}.tar.gz
+          retention-days: 3
+
       - name: Output image tags
         env:
           TAGS: ${{ steps.tags.outputs.value }}
