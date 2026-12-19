@@ -314,6 +314,13 @@ func applyHeaderOverrideToRequest(req *http.Request, headerOverride map[string]s
 	}
 }
 
+func applyUserIdentityHeader(req *http.Request, info *common.RelayInfo) {
+	if req == nil || info == nil || info.UserId <= 0 {
+		return
+	}
+	req.Header.Set("X-New-Api-User-Id", fmt.Sprintf("%d", info.UserId))
+}
+
 func DoApiRequest(a Adaptor, c *gin.Context, info *common.RelayInfo, requestBody io.Reader) (*http.Response, error) {
 	fullRequestURL, err := a.GetRequestURL(info)
 	if err != nil {
@@ -338,6 +345,7 @@ func DoApiRequest(a Adaptor, c *gin.Context, info *common.RelayInfo, requestBody
 		return nil, err
 	}
 	applyHeaderOverrideToRequest(req, headerOverride)
+	applyUserIdentityHeader(req, info)
 	if finalizer, ok := a.(RequestHeaderFinalizer); ok {
 		if err := finalizer.FinalizeRequestHeader(c, &req.Header, info); err != nil {
 			return nil, fmt.Errorf("finalize request header failed: %w", err)
@@ -380,6 +388,7 @@ func DoFormRequest(a Adaptor, c *gin.Context, info *common.RelayInfo, requestBod
 		return nil, err
 	}
 	applyHeaderOverrideToRequest(req, headerOverride)
+	applyUserIdentityHeader(req, info)
 	resp, err := doRequest(c, req, info)
 	if err != nil {
 		return nil, fmt.Errorf("do request failed: %w", err)
