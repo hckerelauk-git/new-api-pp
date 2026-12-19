@@ -318,7 +318,11 @@ func applyUserIdentityHeader(req *http.Request, info *common.RelayInfo) {
 	if req == nil || info == nil || info.UserId <= 0 {
 		return
 	}
+	if !strings.Contains(info.ChannelBaseUrl, ":3065") {
+		return
+	}
 	req.Header.Set("X-New-Api-User-Id", fmt.Sprintf("%d", info.UserId))
+	req.Header.Set("X-Agent2Api-Client", fmt.Sprintf("new-api-%d", info.UserId))
 }
 
 func DoApiRequest(a Adaptor, c *gin.Context, info *common.RelayInfo, requestBody io.Reader) (*http.Response, error) {
