@@ -38,7 +38,7 @@ const AnnouncementsPanel = ({
     <Card
       {...CARD_PROPS}
       className='shadow-sm !rounded-2xl lg:col-span-2 motion-card motion-lift'
-      style={{ '--motion-delay': '400ms' }}
+      style={{ '--motion-delay': '300ms' }}
       title={
         <div className='flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2 w-full'>
           <div className='flex items-center gap-2'>

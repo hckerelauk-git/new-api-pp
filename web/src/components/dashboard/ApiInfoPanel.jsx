@@ -39,7 +39,7 @@ const ApiInfoPanel = ({
     <Card
       {...CARD_PROPS}
       className='bg-gray-50 border-0 !rounded-2xl motion-card motion-lift'
-      style={{ '--motion-delay': '340ms' }}
+      style={{ '--motion-delay': '250ms' }}
       title={
         <div className={FLEX_CENTER_GAP2}>
           <Server size={16} />

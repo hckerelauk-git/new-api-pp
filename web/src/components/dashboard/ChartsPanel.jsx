@@ -17,7 +17,7 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 
-import React from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Card, Tabs, TabPane } from '@douyinfe/semi-ui';
 import { PieChart } from 'lucide-react';
 import LazyVChart from '../common/charts/LazyVChart';
@@ -53,11 +53,30 @@ const ChartsPanel = ({
       : []),
   ];
   const activeChart = tabs.find((tab) => tab.key === activeChartTab);
+  const activeSpec = activeChart?.spec;
+
+  // Bump the chart wrapper key when refreshed data produces a new spec so the
+  // container fade replays; tab switches already remount via activeChart.key.
+  const prevChartRef = useRef({ key: activeChart?.key, spec: activeSpec });
+  const [chartRevision, setChartRevision] = useState(0);
+  useEffect(() => {
+    const prev = prevChartRef.current;
+    if (
+      activeSpec &&
+      prev.spec &&
+      prev.key === activeChart?.key &&
+      prev.spec !== activeSpec
+    ) {
+      setChartRevision((revision) => revision + 1);
+    }
+    prevChartRef.current = { key: activeChart?.key, spec: activeSpec };
+  }, [activeChart?.key, activeSpec]);
+
   return (
     <Card
       {...CARD_PROPS}
       className={`!rounded-2xl motion-card motion-lift ${hasApiInfoPanel ? 'lg:col-span-3' : ''}`}
-      style={{ '--motion-delay': '280ms' }}
+      style={{ '--motion-delay': '200ms' }}
       title={
         <div className='flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-3'>
           <div className={FLEX_CENTER_GAP2}>
@@ -83,7 +102,10 @@ const ChartsPanel = ({
     >
       <div className='h-96 p-2'>
         {activeChart && (
-          <div key={activeChart.key} className='motion-chart h-full w-full'>
+          <div
+            key={`${activeChart.key}-${chartRevision}`}
+            className='motion-chart h-full w-full'
+          >
             <LazyVChart
               spec={activeChart.spec}
               option={CHART_CONFIG}

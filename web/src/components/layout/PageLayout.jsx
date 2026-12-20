@@ -201,9 +201,11 @@ const PageLayout = () => {
             className='site-background-content'
             style={{ minHeight: '100vh', overflow: 'auto' }}
           >
-            <ErrorBoundary>
-              <App />
-            </ErrorBoundary>
+            <div key={location.pathname} className='motion-page'>
+              <ErrorBoundary>
+                <App />
+              </ErrorBoundary>
+            </div>
           </Content>
           <ToastContainer />
         </Layout>
@@ -295,9 +297,11 @@ const PageLayout = () => {
                 position: 'relative',
               }}
             >
-              <ErrorBoundary>
-                <App />
-              </ErrorBoundary>
+              <div key={location.pathname} className='motion-page'>
+                <ErrorBoundary>
+                  <App />
+                </ErrorBoundary>
+              </div>
             </Content>
             {!shouldHideFooter && (
               <Layout.Footer

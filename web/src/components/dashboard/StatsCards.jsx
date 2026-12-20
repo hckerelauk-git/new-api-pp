@@ -41,7 +41,7 @@ const StatsCards = ({
             key={idx}
             {...CARD_PROPS}
             className={`${group.color} border-0 !rounded-2xl w-full motion-card motion-lift`}
-            style={{ '--motion-delay': `${idx * 70}ms` }}
+            style={{ '--motion-delay': `${idx * 50}ms` }}
             title={group.title}
           >
             <div className='space-y-4'>
@@ -77,7 +77,7 @@ const StatsCards = ({
                             />
                           }
                         >
-                          <AnimatedNumber value={item.value} />
+                          <AnimatedNumber value={item.value} startDelay={idx * 40} />
                         </Skeleton>
                       </div>
                     </div>
@@ -97,7 +97,7 @@ const StatsCards = ({
                   ) : (
                     (loading ||
                       (item.trendData && item.trendData.length > 0)) && (
-                      <div className='w-24 h-10 motion-trend' style={{ '--motion-delay': `${idx * 70 + 120}ms` }}>
+                      <div className='w-24 h-10 motion-trend' style={{ '--motion-delay': `${idx * 50 + 100}ms` }}>
                         <LazyVChart
                           spec={getTrendSpec(item.trendData, item.trendColor)}
                           option={CHART_CONFIG}

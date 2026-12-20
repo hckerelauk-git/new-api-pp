@@ -50,7 +50,7 @@ const UptimePanel = ({
     <Card
       {...CARD_PROPS}
       className='shadow-sm !rounded-2xl lg:col-span-1 motion-card motion-lift motion-uptime'
-      style={{ '--motion-delay': '520ms' }}
+      style={{ '--motion-delay': '400ms' }}
       title={
         <div className='flex items-center justify-between w-full gap-2'>
           <div className='flex items-center gap-2'>

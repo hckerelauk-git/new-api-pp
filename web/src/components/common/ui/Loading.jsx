@@ -17,12 +17,29 @@ along with this program. If not, see <https://www.gnu.org/licenses/>.
 For commercial licensing, please contact support@quantumnous.com
 */
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Spin } from '@douyinfe/semi-ui';
 
-const Loading = ({ size = 'small' }) => {
+/**
+ * Full-screen Suspense fallback. Stays invisible for `delay` ms so fast chunk
+ * loads never flash a spinner, then fades in.
+ */
+const Loading = ({ size = 'small', delay = 150 }) => {
+  const [visible, setVisible] = useState(delay <= 0);
+
+  useEffect(() => {
+    if (delay <= 0) {
+      setVisible(true);
+      return undefined;
+    }
+    const timer = window.setTimeout(() => setVisible(true), delay);
+    return () => window.clearTimeout(timer);
+  }, [delay]);
+
+  if (!visible) return null;
+
   return (
-    <div className='fixed inset-0 w-screen h-screen flex items-center justify-center'>
+    <div className='motion-loading fixed inset-0 w-screen h-screen flex items-center justify-center'>
       <Spin size={size} spinning={true} />
     </div>
   );

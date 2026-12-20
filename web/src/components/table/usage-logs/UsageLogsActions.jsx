@@ -111,7 +111,7 @@ const LogsActions = ({
             }}
             className='!rounded-lg motion-chip'
           >
-            {t('消耗额度')}: <AnimatedNumber value={renderQuota(stat.quota)} duration={520} />
+            {t('消耗额度')}: <AnimatedNumber value={renderQuota(stat.quota)} />
           </Tag>
           <Tag
             color='pink'

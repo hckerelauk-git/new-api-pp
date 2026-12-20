@@ -151,7 +151,7 @@ const Dashboard = () => {
   }, []);
 
   return (
-    <div className='h-full motion-page'>
+    <div className='h-full'>
       <DashboardHeader
         getGreeting={dashboardData.getGreeting}
         greetingVisible={dashboardData.greetingVisible}

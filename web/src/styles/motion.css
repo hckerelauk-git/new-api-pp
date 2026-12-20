@@ -1,15 +1,28 @@
 /*
- * Admin motion layer (first pass: Dashboard + Usage Logs).
- * Only transform / opacity are animated so layout and paint stay cheap.
- * All effects are opt-out via prefers-reduced-motion and data-motion="off".
+ * Admin motion layer.
+ * Only transform / opacity are animated in keyframes; color and shadow
+ * transitions exist purely for pointer feedback. Every effect is opt-out via
+ * prefers-reduced-motion and via localStorage `motion` = "off", which sets
+ * html[data-motion="off"].
  */
 
 :root {
   --motion-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --motion-ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
-  --motion-fast: 140ms;
-  --motion-base: 240ms;
-  --motion-slow: 420ms;
+  --motion-ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --motion-fast: 100ms;
+  --motion-base: 200ms;
+  --motion-slow: 300ms;
+  --motion-hover: 220ms;
+  --motion-stagger-scale: 1;
+}
+
+/* Single-column mobile layouts compress card delays so the whole group
+ * finishes entering well under 200ms. */
+@media (max-width: 767px) {
+  :root {
+    --motion-stagger-scale: 0.25;
+  }
 }
 
 @keyframes m-fade-in {
@@ -17,8 +30,13 @@
   to { opacity: 1; }
 }
 
+@keyframes m-page-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
 @keyframes m-rise {
-  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  from { opacity: 0; transform: translate3d(0, 12px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
 
@@ -38,6 +56,11 @@
 }
 
 @keyframes m-row-in {
+  from { opacity: 0; transform: translate3d(0, 6px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes m-table-fade {
   from { opacity: 0; transform: translate3d(0, 4px, 0); }
   to { opacity: 1; transform: translate3d(0, 0, 0); }
 }
@@ -48,7 +71,7 @@
 }
 
 @keyframes m-indicator-in {
-  from { opacity: 0; transform: scaleY(0.3); }
+  from { opacity: 0; transform: scaleY(0); }
   to { opacity: 1; transform: scaleY(1); }
 }
 
@@ -59,86 +82,104 @@
 }
 
 /* ------------------------------------------------------------------ page */
+/* `backwards` fill only: after the entrance ends the element returns to its
+ * natural style so hover/active transforms are never shadowed by keyframes. */
 .motion-page {
-  animation: m-rise var(--motion-base) var(--motion-ease-out) both;
+  animation: m-page-in var(--motion-base) var(--motion-ease-out) backwards;
 }
 
 /* ------------------------------------------------------------------ cards */
 .motion-card {
-  animation: m-rise var(--motion-slow) var(--motion-ease-out) both;
-  animation-delay: var(--motion-delay, 0ms);
+  animation: m-rise var(--motion-slow) var(--motion-ease-out) backwards;
+  animation-delay: calc(var(--motion-delay, 0ms) * var(--motion-stagger-scale, 1));
 }
 
 .motion-lift {
   transition:
-    transform 220ms var(--motion-ease-out),
-    box-shadow 220ms var(--motion-ease-out),
+    transform var(--motion-hover) var(--motion-ease-out),
+    box-shadow var(--motion-hover) var(--motion-ease-out),
     border-color 200ms var(--motion-ease-soft);
   will-change: transform;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .motion-lift:hover {
-    transform: translate3d(0, -2px, 0);
+    transform: translate3d(0, -4px, 0) scale(1.02);
     box-shadow:
-      0 12px 28px -18px rgba(15, 23, 42, 0.32),
-      0 2px 6px -2px rgba(15, 23, 42, 0.08);
+      0 16px 32px -12px rgba(15, 23, 42, 0.3),
+      0 6px 14px -6px rgba(15, 23, 42, 0.14);
   }
 
   body[theme-mode='dark'] .motion-lift:hover {
+    border-color: rgba(255, 255, 255, 0.24);
     box-shadow:
-      0 14px 30px -18px rgba(0, 0, 0, 0.72),
-      0 2px 8px -2px rgba(0, 0, 0, 0.35);
+      0 18px 36px -12px rgba(0, 0, 0, 0.85),
+      0 6px 16px -6px rgba(0, 0, 0, 0.55),
+      0 0 0 1px rgba(255, 255, 255, 0.06);
+  }
+}
+
+/* Touch devices have no hover: use press feedback instead. */
+@media (hover: none), (pointer: coarse) {
+  .motion-lift:active {
+    transform: scale(0.99);
+    border-color: rgba(var(--semi-blue-5), 0.45);
+    box-shadow: 0 10px 24px -16px rgba(15, 23, 42, 0.35);
+  }
+
+  body[theme-mode='dark'] .motion-lift:active {
+    border-color: rgba(255, 255, 255, 0.3);
   }
 }
 
 .motion-trend {
-  animation: m-fade-in 420ms var(--motion-ease-soft) both;
-  animation-delay: var(--motion-delay, 0ms);
+  animation: m-fade-in 360ms var(--motion-ease-soft) backwards;
+  animation-delay: calc(var(--motion-delay, 0ms) * var(--motion-stagger-scale, 1));
 }
 
 /* ---------------------------------------------------------------- charts */
 .motion-chart {
-  animation: m-chart-in 320ms var(--motion-ease-out) both;
+  animation: m-chart-in var(--motion-slow) var(--motion-ease-out) backwards;
 }
 
 .motion-chart-wrap {
-  animation: m-fade-in 180ms var(--motion-ease-soft) both;
+  animation: m-fade-in 200ms var(--motion-ease-soft) backwards;
 }
 
 /* ----------------------------------------------------------------- table */
 .motion-table .semi-table-tbody > tr.semi-table-row {
-  animation: m-row-in 260ms var(--motion-ease-out) both;
-}
-
-.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(1) { animation-delay: 0ms; }
-.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(2) { animation-delay: 22ms; }
-.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(3) { animation-delay: 44ms; }
-.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(4) { animation-delay: 66ms; }
-.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(5) { animation-delay: 88ms; }
-.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(6) { animation-delay: 110ms; }
-.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(7) { animation-delay: 132ms; }
-.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(8) { animation-delay: 154ms; }
-.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(9) { animation-delay: 176ms; }
-.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(10) { animation-delay: 198ms; }
-.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(n + 11) { animation-delay: 220ms; }
-
-.motion-table .semi-table-tbody > tr.semi-table-row {
+  animation: m-row-in 220ms var(--motion-ease-out) backwards;
+  animation-delay: calc(var(--motion-row-delay, 0ms) * var(--motion-stagger-scale, 1));
   transition: background-color 150ms var(--motion-ease-soft);
 }
 
+.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(1) { --motion-row-delay: 0ms; }
+.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(2) { --motion-row-delay: 30ms; }
+.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(3) { --motion-row-delay: 60ms; }
+.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(4) { --motion-row-delay: 90ms; }
+.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(5) { --motion-row-delay: 120ms; }
+.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(6) { --motion-row-delay: 150ms; }
+.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(7) { --motion-row-delay: 180ms; }
+.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(8) { --motion-row-delay: 210ms; }
+.motion-table .semi-table-tbody > tr.semi-table-row:nth-child(n + 9) { --motion-row-delay: 210ms; }
+
 .motion-table .semi-table-expanded-row > td {
-  animation: m-rise-sm 220ms var(--motion-ease-out) both;
+  animation: m-rise-sm 220ms var(--motion-ease-out) backwards;
 }
 
 .motion-table .semi-table-row-cell {
   transition: background-color 150ms var(--motion-ease-soft);
 }
 
-/* ---------------------------------------------------------------- uptime */
+/* Re-triggered via React key when the usage-log table reloads. */
+.motion-table-refresh {
+  animation: m-table-fade 220ms var(--motion-ease-out) backwards;
+}
+
+/* ----------------------------------------------------------------- uptime */
 .motion-uptime .semi-progress-line-inner {
   transform-origin: left center;
-  animation: m-progress-grow 700ms var(--motion-ease-out) both;
+  animation: m-progress-grow 700ms var(--motion-ease-out) backwards;
 }
 
 /* --------------------------------------------------------------- filters */
@@ -151,28 +192,41 @@
     background-color 160ms var(--motion-ease-soft),
     box-shadow 160ms var(--motion-ease-soft),
     color 160ms var(--motion-ease-soft),
-    transform 120ms var(--motion-ease-soft);
+    transform var(--motion-fast) var(--motion-ease-soft);
 }
 
 .motion-filters .semi-button:active:not(.semi-button-disabled),
 .motion-press:active:not(:disabled) {
-  transform: scale(0.975);
+  transform: scale(0.96);
 }
 
 /* ------------------------------------------------------------- primitives */
 .motion-chip {
   transition:
-    transform 140ms var(--motion-ease-soft),
-    box-shadow 180ms var(--motion-ease-soft),
+    transform 160ms var(--motion-ease-out),
+    box-shadow 200ms var(--motion-ease-soft),
     background-color 180ms var(--motion-ease-soft);
 }
 
-.motion-chip:hover {
-  transform: translate3d(0, -1px, 0);
+@media (hover: hover) and (pointer: fine) {
+  .motion-chip:hover {
+    transform: translate3d(0, -2px, 0);
+    box-shadow: 0 8px 18px -10px rgba(15, 23, 42, 0.35);
+  }
+
+  body[theme-mode='dark'] .motion-chip:hover {
+    box-shadow: 0 8px 18px -10px rgba(0, 0, 0, 0.8);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .motion-chip:active {
+    transform: scale(0.97);
+  }
 }
 
 .motion-pop {
-  animation: m-pop 260ms var(--motion-ease-out) both;
+  animation: m-pop 260ms var(--motion-ease-out) backwards;
 }
 
 .motion-number {
@@ -180,20 +234,31 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Delayed Suspense fallback (Loading.jsx). */
+.motion-loading {
+  animation: m-fade-in 180ms var(--motion-ease-soft) backwards;
+}
+
 /* --------------------------------------------------------------- sidebar */
 .sidebar-nav .semi-navigation-item {
   transition:
     background-color 160ms var(--motion-ease-soft),
     color 160ms var(--motion-ease-soft),
-    transform 160ms var(--motion-ease-soft);
+    transform 160ms var(--motion-ease-out);
 }
 
-.sidebar-nav .semi-navigation-item:hover {
-  transform: translate3d(2px, 0, 0);
+.sidebar-nav .sidebar-icon-container {
+  transition: transform 160ms var(--motion-ease-out);
 }
 
-.sidebar-nav .semi-navigation-item:hover .sidebar-icon-container {
-  transform: translate3d(1px, 0, 0) scale(1.06);
+@media (hover: hover) and (pointer: fine) {
+  .sidebar-nav .semi-navigation-item:hover {
+    transform: translate3d(3px, 0, 0);
+  }
+
+  .sidebar-nav .semi-navigation-item:hover .sidebar-icon-container {
+    transform: scale(1.05);
+  }
 }
 
 .sidebar-nav .semi-navigation-item-selected {
@@ -210,7 +275,7 @@
   border-radius: 999px;
   background: var(--semi-color-primary);
   transform-origin: center;
-  animation: m-indicator-in 240ms var(--motion-ease-out) both;
+  animation: m-indicator-in 220ms var(--motion-ease-out) backwards;
 }
 
 /* ----------------------------------------------------------- global micro */
@@ -220,11 +285,11 @@
     border-color 160ms var(--motion-ease-soft),
     color 160ms var(--motion-ease-soft),
     box-shadow 160ms var(--motion-ease-soft),
-    transform 120ms var(--motion-ease-soft);
+    transform var(--motion-fast) var(--motion-ease-soft);
 }
 
 .semi-button:not(.semi-button-disabled):active {
-  transform: scale(0.975);
+  transform: scale(0.96);
 }
 
 .semi-card {
@@ -241,6 +306,8 @@
   .motion-chart,
   .motion-chart-wrap,
   .motion-pop,
+  .motion-table-refresh,
+  .motion-loading,
   .motion-table .semi-table-tbody > tr.semi-table-row,
   .motion-table .semi-table-expanded-row > td,
   .motion-uptime .semi-progress-line-inner,
@@ -250,14 +317,24 @@
 
   .motion-lift,
   .motion-lift:hover,
+  .motion-lift:active,
   .motion-chip,
   .motion-chip:hover,
+  .motion-chip:active,
   .sidebar-nav .semi-navigation-item,
   .sidebar-nav .semi-navigation-item:hover,
   .sidebar-nav .semi-navigation-item:hover .sidebar-icon-container,
+  .sidebar-nav .sidebar-icon-container,
   .semi-button:not(.semi-button-disabled):active,
+  .motion-filters .semi-button:active,
   .motion-press:active {
     transform: none !important;
+    transition: none !important;
+  }
+
+  .motion-lift,
+  .semi-button:not(.semi-button-disabled),
+  .semi-card {
     transition: none !important;
   }
 }
@@ -267,7 +344,11 @@ html[data-motion='off'] .motion-card,
 html[data-motion='off'] .motion-trend,
 html[data-motion='off'] .motion-chart,
 html[data-motion='off'] .motion-chart-wrap,
+html[data-motion='off'] .motion-pop,
+html[data-motion='off'] .motion-table-refresh,
+html[data-motion='off'] .motion-loading,
 html[data-motion='off'] .motion-table .semi-table-tbody > tr.semi-table-row,
+html[data-motion='off'] .motion-table .semi-table-expanded-row > td,
 html[data-motion='off'] .motion-uptime .semi-progress-line-inner,
 html[data-motion='off'] .sidebar-nav .semi-navigation-item-selected::before {
   animation: none !important;
@@ -275,9 +356,22 @@ html[data-motion='off'] .sidebar-nav .semi-navigation-item-selected::before {
 
 html[data-motion='off'] .motion-lift,
 html[data-motion='off'] .motion-lift:hover,
+html[data-motion='off'] .motion-lift:active,
 html[data-motion='off'] .motion-chip,
+html[data-motion='off'] .motion-chip:hover,
+html[data-motion='off'] .motion-chip:active,
 html[data-motion='off'] .sidebar-nav .semi-navigation-item,
-html[data-motion='off'] .semi-button {
+html[data-motion='off'] .sidebar-nav .semi-navigation-item:hover,
+html[data-motion='off'] .sidebar-nav .semi-navigation-item:hover .sidebar-icon-container,
+html[data-motion='off'] .sidebar-nav .sidebar-icon-container,
+html[data-motion='off'] .semi-button,
+html[data-motion='off'] .semi-button:active {
   transform: none !important;
+  transition: none !important;
+}
+
+html[data-motion='off'] .motion-lift,
+html[data-motion='off'] .semi-button,
+html[data-motion='off'] .semi-card {
   transition: none !important;
 }

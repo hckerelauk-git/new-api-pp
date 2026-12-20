@@ -39,7 +39,7 @@ const FaqPanel = ({
     <Card
       {...CARD_PROPS}
       className='shadow-sm !rounded-2xl lg:col-span-1 motion-card motion-lift'
-      style={{ '--motion-delay': '460ms' }}
+      style={{ '--motion-delay': '350ms' }}
       title={
         <div className={FLEX_CENTER_GAP2}>
           <HelpCircle size={16} />

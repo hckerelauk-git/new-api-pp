@@ -12,12 +12,15 @@ function formatNumber(value, decimals, grouped) {
 }
 
 /**
- * Counts numeric parts of a formatted value (e.g. "$1,234.56", "12,345") from
- * the previous value to the next one. Non-numeric strings render unchanged.
+ * Counts numeric parts of a formatted value (e.g. "$1,234.56", "12,345").
+ * The first data arrival rolls from 0 to the target; later value changes
+ * animate from the currently displayed value. `startDelay` lets sibling
+ * numbers stagger their start. Non-numeric strings render unchanged.
  */
 const AnimatedNumber = ({
   value,
-  duration = 650,
+  duration = 500,
+  startDelay = 0,
   className = '',
   style,
 }) => {
@@ -35,26 +38,34 @@ const AnimatedNumber = ({
   }, [match]);
   const grouped = Boolean(match && match[2].includes(','));
 
-  const currentRef = useRef(target ?? 0);
-  const [display, setDisplay] = useState(() => target ?? 0);
+  const currentRef = useRef(0);
+  const hasAnimatedRef = useRef(false);
+  const [display, setDisplay] = useState(0);
 
   useEffect(() => {
     if (target === null) return undefined;
     if (reducedMotion) {
+      hasAnimatedRef.current = true;
       currentRef.current = target;
       setDisplay(target);
       return undefined;
     }
 
-    const from = currentRef.current;
+    // First arrival always counts up from 0, even if the initial render
+    // already carried the final value.
+    const from = hasAnimatedRef.current ? currentRef.current : 0;
+    hasAnimatedRef.current = true;
     if (from === target) {
+      currentRef.current = target;
       setDisplay(target);
       return undefined;
     }
 
-    const startedAt = performance.now();
     let frame = 0;
+    let timer = 0;
+    let startedAt = 0;
     const tick = (now) => {
+      if (!startedAt) startedAt = now;
       const progress = Math.min(1, (now - startedAt) / duration);
       const eased = 1 - Math.pow(1 - progress, 3);
       const next = from + (target - from) * eased;
@@ -67,9 +78,20 @@ const AnimatedNumber = ({
         setDisplay(target);
       }
     };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [target, duration, reducedMotion]);
+
+    if (startDelay > 0) {
+      timer = window.setTimeout(() => {
+        frame = requestAnimationFrame(tick);
+      }, startDelay);
+    } else {
+      frame = requestAnimationFrame(tick);
+    }
+
+    return () => {
+      window.clearTimeout(timer);
+      cancelAnimationFrame(frame);
+    };
+  }, [target, duration, startDelay, reducedMotion]);
 
   if (target === null) {
     return (
@@ -79,10 +101,12 @@ const AnimatedNumber = ({
     );
   }
 
+  const shown = reducedMotion ? target : display;
+
   return (
     <span className={`motion-number ${className}`.trim()} style={style}>
       {match[1]}
-      {formatNumber(display, decimals, grouped)}
+      {formatNumber(shown, decimals, grouped)}
       {match[3]}
     </span>
   );

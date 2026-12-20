@@ -35,6 +35,26 @@ import { useTranslation } from 'react-i18next';
 import zh_CN from '@douyinfe/semi-ui/lib/es/locale/source/zh_CN';
 import en_GB from '@douyinfe/semi-ui/lib/es/locale/source/en_GB';
 
+// Motion preference: localStorage `motion` = "off" disables the CSS motion
+// layer (html[data-motion="off"]); prefers-reduced-motion is handled in CSS.
+const applyMotionPreference = () => {
+  try {
+    const motion = localStorage.getItem('motion');
+    const off = motion === 'off' || motion === 'false' || motion === '0';
+    if (off) {
+      document.documentElement.setAttribute('data-motion', 'off');
+    } else {
+      document.documentElement.removeAttribute('data-motion');
+    }
+  } catch (e) {
+    // ignore storage access errors
+  }
+};
+applyMotionPreference();
+window.addEventListener('storage', (event) => {
+  if (event.key === 'motion') applyMotionPreference();
+});
+
 // 欢迎信息（二次开发者未经允许不准将此移除）
 // Welcome message (Do not remove this without permission from the original developer)
 if (typeof window !== 'undefined') {
