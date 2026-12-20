@@ -50,7 +50,8 @@ import {
   TASK_ACTION_REMIX_GENERATE,
 } from '../../../constants/common.constant';
 import { CHANNEL_OPTIONS } from '../../../constants/channel.constants';
-import { renderModelTag, stringToColor } from '../../../helpers/render';
+import { stringToColor } from '../../../helpers/render';
+import { renderModelTag } from '../../../helpers/brandIcons';
 import { extractImageResults } from '../../../helpers/taskImages';
 import { Avatar, Space } from '@douyinfe/semi-ui';
 

@@ -33,9 +33,9 @@ import {
   timestamp2string,
   renderGroupOption,
   getCurrencyConfig,
-  getModelCategories,
   selectFilter,
 } from '../../../../helpers';
+import { getModelCategories } from '../../../../helpers/brandIcons';
 import {
   quotaToDisplayAmount,
   displayAmountToQuota,

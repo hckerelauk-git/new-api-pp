@@ -31,10 +31,10 @@ import {
   renderQuota,
   stringToColor,
   getLogOther,
-  renderModelTag,
   renderModelPriceSimple,
   renderTieredModelPriceSimple,
 } from '../../../helpers';
+import { renderModelTag } from '../../../helpers/brandIcons';
 import { CircleAlert, Route, Sparkles } from 'lucide-react';
 
 const colors = [

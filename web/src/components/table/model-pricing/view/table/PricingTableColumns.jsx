@@ -21,12 +21,14 @@ import React from 'react';
 import { Tag, Space, Tooltip } from '@douyinfe/semi-ui';
 import { IconHelpCircle } from '@douyinfe/semi-icons';
 import {
-  renderModelTag,
   stringToColor,
   calculateModelPrice,
   getModelPriceItems,
 } from '../../../../../helpers';
-import { getLobeHubIcon } from '../../../../../helpers/brandIcons';
+import {
+  getLobeHubIcon,
+  renderModelTag,
+} from '../../../../../helpers/brandIcons';
 import {
   renderLimitedItems,
   renderDescription,
