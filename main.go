@@ -7,8 +7,10 @@ import (
 	"log"
 	"net/http"
 	"os"
+	"os/signal"
 	"strconv"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/QuantumNous/new-api/common"
@@ -201,6 +203,15 @@ func main() {
 
 	// Log startup success message
 	common.LogStartupSuccess(startTime, port)
+
+	// Flush queued consume logs before exiting on SIGINT/SIGTERM.
+	go func() {
+		sig := make(chan os.Signal, 1)
+		signal.Notify(sig, syscall.SIGINT, syscall.SIGTERM)
+		<-sig
+		model.FlushConsumeLogs(5 * time.Second)
+		os.Exit(0)
+	}()
 
 	err = server.Run(":" + port)
 	if err != nil {

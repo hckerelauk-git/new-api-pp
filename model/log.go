@@ -442,10 +442,7 @@ func RecordConsumeLog(c *gin.Context, userId int, params RecordConsumeLogParams)
 		Other:     otherStr,
 	}
 	recordSessionIdentity(c, log)
-	err := LOG_DB.Create(log).Error
-	if err != nil {
-		logger.LogError(c, "failed to record log: "+err.Error())
-	}
+	enqueueConsumeLog(log)
 	if common.DataExportEnabled {
 		inputTokens, outputTokens := logTokenCounts(log.PromptTokens, log.CompletionTokens, log.Other)
 		gopool.Go(func() {
