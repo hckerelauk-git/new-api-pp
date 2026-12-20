@@ -30,7 +30,8 @@ import {
   TrendingDown,
 } from 'lucide-react';
 import LazyVChart from '../../components/common/charts/LazyVChart';
-import { API, getLobeHubIcon } from '../../helpers';
+import { API } from '../../helpers';
+import { getLobeHubIcon } from '../../helpers/brandIcons';
 import { useActualTheme } from '../../context/Theme';
 import './rankings.css';
 
