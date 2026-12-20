@@ -33,7 +33,7 @@ import {
   IllustrationNoResultDark,
 } from '@douyinfe/semi-illustrations';
 import { IconSearch } from '@douyinfe/semi-icons';
-import { getModelCategories } from '../../../../helpers/brandIcons';
+import { getModelCategories } from '../../../../helpers/modelIcons';
 
 const SingleModelSelectModal = ({
   visible,

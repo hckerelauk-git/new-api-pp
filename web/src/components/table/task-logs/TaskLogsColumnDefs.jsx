@@ -51,7 +51,7 @@ import {
 } from '../../../constants/common.constant';
 import { CHANNEL_OPTIONS } from '../../../constants/channel.constants';
 import { stringToColor } from '../../../helpers/render';
-import { renderModelTag } from '../../../helpers/brandIcons';
+import { renderModelTag } from '../../../helpers/modelIcons';
 import { extractImageResults } from '../../../helpers/taskImages';
 import { Avatar, Space } from '@douyinfe/semi-ui';
 

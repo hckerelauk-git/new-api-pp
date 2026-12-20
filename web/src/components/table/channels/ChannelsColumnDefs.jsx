@@ -38,7 +38,7 @@ import {
   showError,
   showInfo,
 } from '../../../helpers';
-import { getChannelIcon } from '../../../helpers/brandIcons';
+import { getChannelIcon } from '../../../helpers/modelIcons';
 import {
   CHANNEL_OPTIONS,
   MODEL_FETCHABLE_CHANNEL_TYPES,

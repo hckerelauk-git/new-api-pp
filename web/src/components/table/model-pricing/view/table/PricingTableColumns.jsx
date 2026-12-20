@@ -25,10 +25,8 @@ import {
   calculateModelPrice,
   getModelPriceItems,
 } from '../../../../../helpers';
-import {
-  getLobeHubIcon,
-  renderModelTag,
-} from '../../../../../helpers/brandIcons';
+import { getLobeHubIcon } from '../../../../../helpers/brandIcons';
+import { renderModelTag } from '../../../../../helpers/modelIcons';
 import {
   renderLimitedItems,
   renderDescription,

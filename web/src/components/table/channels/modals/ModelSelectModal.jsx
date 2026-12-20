@@ -36,7 +36,7 @@ import {
 } from '@douyinfe/semi-illustrations';
 import { IconSearch, IconInfoCircle } from '@douyinfe/semi-icons';
 import { useTranslation } from 'react-i18next';
-import { getModelCategories } from '../../../../helpers/brandIcons';
+import { getModelCategories } from '../../../../helpers/modelIcons';
 
 const ModelSelectModal = ({
   visible,

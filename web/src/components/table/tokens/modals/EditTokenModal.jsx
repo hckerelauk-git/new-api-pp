@@ -35,7 +35,7 @@ import {
   getCurrencyConfig,
   selectFilter,
 } from '../../../../helpers';
-import { getModelCategories } from '../../../../helpers/brandIcons';
+import { getModelCategories } from '../../../../helpers/modelIcons';
 import {
   quotaToDisplayAmount,
   displayAmountToQuota,

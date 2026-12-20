@@ -34,7 +34,7 @@ import {
   renderModelPriceSimple,
   renderTieredModelPriceSimple,
 } from '../../../helpers';
-import { renderModelTag } from '../../../helpers/brandIcons';
+import { renderModelTag } from '../../../helpers/modelIcons';
 import { CircleAlert, Route, Sparkles } from 'lucide-react';
 
 const colors = [

@@ -59,7 +59,7 @@ import {
 import {
   getChannelIcon,
   getModelCategories,
-} from '../../../../helpers/brandIcons';
+} from '../../../../helpers/modelIcons';
 import ModelSelectModal from './ModelSelectModal';
 import AzureDiscoveryFields, { AzureModelDiscoveryStatus } from './AzureDiscoveryFields';
 import { useAzureDiscovery } from '../../../../hooks/channels/useAzureDiscovery';

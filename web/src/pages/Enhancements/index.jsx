@@ -87,7 +87,7 @@ import {
   showError,
   showSuccess,
 } from '../../helpers';
-import { getModelCategories } from '../../helpers/brandIcons';
+import { getModelCategories } from '../../helpers/modelIcons';
 import {
   displayAmountToQuota,
   quotaToDisplayAmount,

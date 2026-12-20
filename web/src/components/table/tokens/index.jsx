@@ -31,7 +31,7 @@ import {
   showError,
   selectFilter,
 } from '../../../helpers';
-import { getModelCategories } from '../../../helpers/brandIcons';
+import { getModelCategories } from '../../../helpers/modelIcons';
 import CardPro from '../../common/ui/CardPro';
 import TokensTable from './TokensTable';
 import TokensActions from './TokensActions';
