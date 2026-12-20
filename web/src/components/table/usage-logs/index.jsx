@@ -36,7 +36,7 @@ const LogsPage = ({ defaultLogType = 0, fixedLogType = null } = {}) => {
   const isMobile = useIsMobile();
 
   return (
-    <>
+    <div className='motion-page'>
       {/* Modals */}
       <ColumnSelectorModal {...logsData} />
       <UserInfoModal {...logsData} />
@@ -54,6 +54,8 @@ const LogsPage = ({ defaultLogType = 0, fixedLogType = null } = {}) => {
       {/* Main Content */}
       <CardPro
         type='type2'
+        className='motion-card'
+        style={{ '--motion-delay': '40ms' }}
         statsArea={<LogsActions {...logsData} />}
         searchArea={<LogsFilters {...logsData} />}
         paginationArea={createCardProPagination({
@@ -69,7 +71,7 @@ const LogsPage = ({ defaultLogType = 0, fixedLogType = null } = {}) => {
       >
         <LogsTable {...logsData} />
       </CardPro>
-    </>
+    </div>
   );
 };
 

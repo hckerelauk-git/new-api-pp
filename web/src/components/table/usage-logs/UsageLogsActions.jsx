@@ -22,6 +22,7 @@ import { Tag, Space, Skeleton } from '@douyinfe/semi-ui';
 import { renderQuota } from '../../../helpers';
 import CompactModeToggle from '../../common/ui/CompactModeToggle';
 import { useMinimumLoadingTime } from '../../../hooks/common/useMinimumLoadingTime';
+import AnimatedNumber from '../../common/motion/AnimatedNumber';
 
 const formatTpm = (value) =>
   value === undefined || value === null ? '—' : String(value);
@@ -82,9 +83,9 @@ const LogsActions = ({
               boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
               padding: 13,
             }}
-            className='!rounded-lg'
+            className='!rounded-lg motion-chip'
           >
-            {t('邮件日志')}: {logCount}
+            {t('邮件日志')}: <AnimatedNumber value={logCount} />
           </Tag>
         </Skeleton>
 
@@ -108,9 +109,9 @@ const LogsActions = ({
               boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
               padding: 13,
             }}
-            className='!rounded-lg'
+            className='!rounded-lg motion-chip'
           >
-            {t('消耗额度')}: {renderQuota(stat.quota)}
+            {t('消耗额度')}: <AnimatedNumber value={renderQuota(stat.quota)} duration={520} />
           </Tag>
           <Tag
             color='pink'
@@ -119,7 +120,7 @@ const LogsActions = ({
               boxShadow: '0 2px 8px rgba(0, 0, 0, 0.1)',
               padding: 13,
             }}
-            className='!rounded-lg'
+            className='!rounded-lg motion-chip'
           >
             RPM: {t('成功')} {rpmSuccess} / {t('总')} {rpmTotal} / {t('成功率')}{' '}
             {rpmSuccessRate}%
@@ -135,7 +136,7 @@ const LogsActions = ({
               maxWidth: '100%',
               whiteSpace: 'normal',
             }}
-            className='!rounded-lg'
+            className='!rounded-lg motion-chip'
           >
             <span style={{ whiteSpace: 'normal', overflowWrap: 'anywhere' }}>
               TPM：{t('输入')}：{formatTpm(stat.input_tpm)} / {t('输出')}：

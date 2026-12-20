@@ -56,7 +56,8 @@ const ChartsPanel = ({
   return (
     <Card
       {...CARD_PROPS}
-      className={`!rounded-2xl ${hasApiInfoPanel ? 'lg:col-span-3' : ''}`}
+      className={`!rounded-2xl motion-card motion-lift ${hasApiInfoPanel ? 'lg:col-span-3' : ''}`}
+      style={{ '--motion-delay': '280ms' }}
       title={
         <div className='flex flex-col lg:flex-row lg:items-center lg:justify-between w-full gap-3'>
           <div className={FLEX_CENTER_GAP2}>
@@ -82,11 +83,12 @@ const ChartsPanel = ({
     >
       <div className='h-96 p-2'>
         {activeChart && (
-          <VChart
-            key={activeChart.key}
-            spec={activeChart.spec}
-            option={CHART_CONFIG}
-          />
+          <div key={activeChart.key} className='motion-chart h-full w-full'>
+            <VChart
+              spec={activeChart.spec}
+              option={CHART_CONFIG}
+            />
+          </div>
         )}
       </div>
     </Card>

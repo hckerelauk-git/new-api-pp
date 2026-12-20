@@ -22,6 +22,7 @@ import { Card, Avatar, Skeleton, Tag } from '@douyinfe/semi-ui';
 import { VChart } from '@visactor/react-vchart';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import AnimatedNumber from '../common/motion/AnimatedNumber';
 
 const StatsCards = ({
   groupedStatsData,
@@ -39,7 +40,8 @@ const StatsCards = ({
           <Card
             key={idx}
             {...CARD_PROPS}
-            className={`${group.color} border-0 !rounded-2xl w-full`}
+            className={`${group.color} border-0 !rounded-2xl w-full motion-card motion-lift`}
+            style={{ '--motion-delay': `${idx * 70}ms` }}
             title={group.title}
           >
             <div className='space-y-4'>
@@ -75,7 +77,7 @@ const StatsCards = ({
                             />
                           }
                         >
-                          {item.value}
+                          <AnimatedNumber value={item.value} />
                         </Skeleton>
                       </div>
                     </div>
@@ -95,7 +97,7 @@ const StatsCards = ({
                   ) : (
                     (loading ||
                       (item.trendData && item.trendData.length > 0)) && (
-                      <div className='w-24 h-10'>
+                      <div className='w-24 h-10 motion-trend' style={{ '--motion-delay': `${idx * 70 + 120}ms` }}>
                         <VChart
                           spec={getTrendSpec(item.trendData, item.trendColor)}
                           option={CHART_CONFIG}

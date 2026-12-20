@@ -41,6 +41,7 @@ const LogsFilters = ({
 
   return (
     <Form
+      className='motion-filters'
       initValues={formInitValues}
       getFormApi={(api) => setFormApi(api)}
       onSubmit={refresh}
