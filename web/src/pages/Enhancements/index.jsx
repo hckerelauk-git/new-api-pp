@@ -80,7 +80,6 @@ import {
   API,
   copy,
   getCurrencyConfig,
-  getModelCategories,
   getServerAddress,
   isRoot,
   renderGroupOption,
@@ -88,6 +87,7 @@ import {
   showError,
   showSuccess,
 } from '../../helpers';
+import { getModelCategories } from '../../helpers/brandIcons';
 import {
   displayAmountToQuota,
   quotaToDisplayAmount,
