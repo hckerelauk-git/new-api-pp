@@ -292,7 +292,7 @@
   transform: scale(0.96);
 }
 
-.semi-card {
+.semi-card:not(.motion-lift) {
   transition:
     box-shadow 220ms var(--motion-ease-out),
     border-color 200ms var(--motion-ease-soft);
