@@ -20,7 +20,7 @@ For commercial licensing, please contact support@quantumnous.com
 import React from 'react';
 import { Card, Tabs, TabPane } from '@douyinfe/semi-ui';
 import { PieChart } from 'lucide-react';
-import { VChart } from '@visactor/react-vchart';
+import LazyVChart from '../common/charts/LazyVChart';
 
 const ChartsPanel = ({
   activeChartTab,
@@ -84,7 +84,7 @@ const ChartsPanel = ({
       <div className='h-96 p-2'>
         {activeChart && (
           <div key={activeChart.key} className='motion-chart h-full w-full'>
-            <VChart
+            <LazyVChart
               spec={activeChart.spec}
               option={CHART_CONFIG}
             />

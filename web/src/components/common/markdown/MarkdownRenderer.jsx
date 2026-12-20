@@ -27,7 +27,6 @@ import RehypeKatex from 'rehype-katex';
 import RemarkGfm from 'remark-gfm';
 import RehypeHighlight from 'rehype-highlight';
 import { useRef, useState, useEffect, useMemo } from 'react';
-import mermaid from 'mermaid';
 import React from 'react';
 import { useDebouncedCallback } from 'use-debounce';
 import clsx from 'clsx';
@@ -36,28 +35,45 @@ import { copy, rehypeSplitWordsIntoSpans } from '../../../helpers';
 import { IconCopy } from '@douyinfe/semi-icons';
 import { useTranslation } from 'react-i18next';
 
-mermaid.initialize({
-  startOnLoad: false,
-  theme: 'default',
-  securityLevel: 'loose',
-});
+let mermaidLoader = null;
+
+function loadMermaid() {
+  if (!mermaidLoader) {
+    mermaidLoader = import('mermaid').then(({ default: mermaid }) => {
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: 'default',
+        securityLevel: 'loose',
+      });
+      return mermaid;
+    });
+  }
+  return mermaidLoader;
+}
 
 export function Mermaid(props) {
   const ref = useRef(null);
   const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
-    if (props.code && ref.current) {
-      mermaid
-        .run({
+    if (!props.code || !ref.current) return undefined;
+    let cancelled = false;
+    loadMermaid()
+      .then((mermaid) => {
+        if (cancelled) return undefined;
+        return mermaid.run({
           nodes: [ref.current],
           suppressErrors: true,
-        })
-        .catch((e) => {
-          setHasError(true);
-          console.error('[Mermaid] ', e.message);
         });
-    }
+      })
+      .catch((e) => {
+        if (cancelled) return;
+        setHasError(true);
+        console.error('[Mermaid] ', e.message);
+      });
+    return () => {
+      cancelled = true;
+    };
   }, [props.code]);
 
   function viewSvgInNewWindow() {

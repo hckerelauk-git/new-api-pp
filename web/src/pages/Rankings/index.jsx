@@ -29,7 +29,7 @@ import {
   TrendingUp,
   TrendingDown,
 } from 'lucide-react';
-import { VChart } from '@visactor/react-vchart';
+import LazyVChart from '../../components/common/charts/LazyVChart';
 import { API, getLobeHubIcon } from '../../helpers';
 import { useActualTheme } from '../../context/Theme';
 import './rankings.css';
@@ -226,7 +226,7 @@ function HistoryChart({ history, period, vendors = false }) {
       role='img'
       aria-label={t(vendors ? '供应商份额趋势' : '模型用量趋势')}
     >
-      <VChart
+      <LazyVChart
         key={theme + period + vendors}
         spec={spec}
         option={CHART_OPTIONS}
